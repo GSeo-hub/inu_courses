@@ -49,16 +49,16 @@ export interface AdminStatsResponse {
 }
 
 export async function GET() {
-  try {
-    // 1. 관리자 세션 검증
-    const admin = await requireAdmin()
-    if (!admin) {
-      return NextResponse.json(
-        { error: '관리자 권한이 필요합니다.' },
-        { status: 401 }
-      )
-    }
+  // 1. 관리자 세션 검증 (Next.js 프리렌더 시 cookies() bailout이 try/catch에 잡히지 않도록 분리)
+  const admin = await requireAdmin()
+  if (!admin) {
+    return NextResponse.json(
+      { error: '관리자 권한이 필요합니다.' },
+      { status: 401 }
+    )
+  }
 
+  try {
     // 2. Service Role 관리자 클라이언트로 RPC 실행
     const adminSupabase = createAdminClient()
     const { data, error } = await adminSupabase.rpc('get_admin_dashboard_stats')
